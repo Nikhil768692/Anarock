@@ -665,9 +665,16 @@ function AdvisorCard({ city, advisor, loading }) {
   if (!advisor) return null;
 
   // For example "Senior Property Advisor with 8 yrs of experience".
-  const experience = Number.isFinite(advisor.experienceYears)
+  // ExperienceYears may also hold text: "15+" becomes "15+ yrs of
+  // experience"; anything else (such as "15+ years") is shown as typed.
+  const experienceText = String(
+    advisor.experienceText ?? (Number.isFinite(advisor.experienceYears) ? advisor.experienceYears : ""),
+  ).trim();
+  const experience = /^\d+(\.\d+)?$/.test(experienceText) && Number.isFinite(advisor.experienceYears)
     ? `${advisor.experienceYears} ${advisor.experienceYears === 1 ? "yr" : "yrs"} of experience`
-    : "";
+    : /^\d+(\.\d+)?\+$/.test(experienceText)
+      ? `${experienceText} yrs of experience`
+      : experienceText;
   const subtitle = advisor.designation
     ? [advisor.designation, experience].filter(Boolean).join(" with ")
     : experience;
@@ -731,7 +738,21 @@ function MarketSection({
   const quarter = market?.quarterLabel || "";
   const quarterPrefix = getQuarterPrefix(quarter);
   const change = market?.vacancyChangePts;
-  const hasChange = Number.isFinite(change);
+  // VacancyChangePts may also hold text such as "+0.8" or "↑ 0.8".
+  // A plain number is formatted; text is shown as typed.
+  const changeText = String(
+    market?.vacancyChangeText ?? (Number.isFinite(change) ? change : ""),
+  ).trim();
+  const isPlainChange = /^-?\d+(\.\d+)?$/.test(changeText) && Number.isFinite(change);
+  const changeNote = isPlainChange
+    ? `${formatNumber(change)} pts vs last quarter`
+    : !changeText
+      ? ""
+      : /quarter/i.test(changeText)
+        ? changeText
+        : /\d$/.test(changeText)
+          ? `${changeText} pts vs last quarter`
+          : `${changeText} vs last quarter`;
 
   const stats = [
     {
@@ -747,9 +768,7 @@ function MarketSection({
       value: Number.isFinite(market?.vacancyPercent)
         ? `${formatNumber(market.vacancyPercent)}%`
         : "—",
-      note: hasChange
-        ? `${formatNumber(change)} pts vs last quarter`
-        : "",
+      note: changeNote,
     },
     {
       label: `${quarterPrefix ? `${quarterPrefix} ` : ""}absorption`,

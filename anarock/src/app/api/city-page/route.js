@@ -163,6 +163,8 @@ function mapAdvisor(row) {
     name,
     designation: toText(getField(row, "Designation")),
     experienceYears: toNumber(getField(row, "ExperienceYears")),
+    // As typed, so text such as "15+" can be shown too.
+    experienceText: toText(getField(row, "ExperienceYears")),
     photoUrl: toPhotoUrl(getField(row, "PhotoUrl")),
   };
 }
@@ -187,6 +189,8 @@ function mapMarketStats(row) {
     ...parseRent(getField(row, "RentRange") || getField(row, "AverageRent")),
     vacancyPercent: toNumber(getField(row, "VacancyPercent")),
     vacancyChangePts: toNumber(getField(row, "VacancyChangePts")),
+    // As typed, so text such as "+0.8" or "↑ 0.8" can be shown too.
+    vacancyChangeText: toText(getField(row, "VacancyChangePts")),
     absorptionMnSqft: toNumber(getField(row, "AbsorptionMnSqft")),
     newSupplyMnSqft: toNumber(getField(row, "NewSupplyMnSqft")),
     mostActiveMicromarket: toText(getField(row, "MostActiveMicromarket")),
