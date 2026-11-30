@@ -14,6 +14,11 @@ import {
   useFormGuard,
 } from "@/components/common/FormGuard";
 import {
+  PHONE_COUNTRIES,
+  isValidEmailAddress,
+  phoneDigitsError,
+} from "@/lib/phoneCountries";
+import {
   Heart,
   ArrowRight,
   GitCompare,
@@ -216,6 +221,14 @@ export default function WishlistClient() {
     company: "",
     message: "",
   });
+  const [enquiryCountryCode, setEnquiryCountryCode] = useState(PHONE_COUNTRIES[0].code);
+  const [enquiryFieldErrors, setEnquiryFieldErrors] = useState({});
+  const enquiryNameRef = useRef(null);
+  const enquiryPhoneRef = useRef(null);
+  const enquiryEmailRef = useRef(null);
+  const enquiryCountry =
+    PHONE_COUNTRIES.find((item) => item.code === enquiryCountryCode) ||
+    PHONE_COUNTRIES[0];
 
   useEffect(() => {
     if (!isInitialized || !items.length) return;
@@ -335,6 +348,7 @@ export default function WishlistClient() {
     }
     setEnquirySelection([...items]);
     setEnquiryError("");
+    setEnquiryFieldErrors({});
     setEnquirySuccess(false);
     enquiryGuard.restart();
     setIsEnquiryOpen(true);
@@ -358,16 +372,49 @@ export default function WishlistClient() {
   };
 
   const handleEnquiryChange = (event) => {
-    const { name, value } = event.target;
+    const { name } = event.target;
+    let { value } = event.target;
+    if (name === "phone") {
+      value = value.replace(/\D/g, "").slice(0, enquiryCountry.max);
+    }
 
     setEnquiryForm((previous) => ({
       ...previous,
       [name]: value,
     }));
+    setEnquiryFieldErrors((previous) => ({ ...previous, [name]: "" }));
+  };
+
+  const validateEnquiry = () => {
+    const next = {};
+    const name = enquiryForm.fullName.trim();
+    if (!name) {
+      next.fullName = "Please enter your name.";
+    } else if (!/^[\p{L}][\p{L} .'-]*$/u.test(name)) {
+      next.fullName = "Use letters only in your name.";
+    }
+    const phoneError = phoneDigitsError(enquiryForm.phone, enquiryCountry);
+    if (phoneError) next.phone = phoneError;
+    if (enquiryForm.email.trim() && !isValidEmailAddress(enquiryForm.email)) {
+      next.email = "Enter a valid email address.";
+    }
+    setEnquiryFieldErrors(next);
+
+    // Move keyboard focus to the first field that needs attention.
+    const first = ["fullName", "phone", "email"].find((field) => next[field]);
+    const firstRef = {
+      fullName: enquiryNameRef,
+      phone: enquiryPhoneRef,
+      email: enquiryEmailRef,
+    }[first];
+    firstRef?.current?.focus();
+    return !first;
   };
 
   const handleEnquirySubmit = async (event) => {
     event.preventDefault();
+
+    if (isSubmittingEnquiry || !validateEnquiry()) return;
 
     if (!enquirySelection.length) {
       setEnquiryError("Please shortlist at least one property.");
@@ -432,7 +479,7 @@ export default function WishlistClient() {
         longitude: storedLocation.longitude ?? null,
       };
 
-      const trimmedFullName = enquiryForm.fullName.trim();
+      const trimmedFullName = enquiryForm.fullName.trim().replace(/\s+/g, " ");
       const spaceIndex = trimmedFullName.indexOf(" ");
       let firstName = trimmedFullName;
       let lastName = "";
@@ -446,7 +493,7 @@ export default function WishlistClient() {
         firstName,
         lastName,
         email: enquiryForm.email.trim(),
-        phone: enquiryForm.phone.trim(),
+        phone: `${enquiryCountry.dial}${enquiryForm.phone}`,
         company: enquiryForm.company.trim(),
         message: enquiryForm.message.trim(),
         source: "Shortlist",
@@ -740,7 +787,7 @@ export default function WishlistClient() {
                       </button>
                     </div>
                   ) : (
-                    <form onSubmit={handleEnquirySubmit} className="space-y-6">
+                    <form onSubmit={handleEnquirySubmit} noValidate className="space-y-6">
                       <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
                         <div className="mb-3 flex items-center justify-between">
                           <div className="flex items-center gap-2">
@@ -853,36 +900,85 @@ export default function WishlistClient() {
                             <div className="relative">
                               <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                               <input
+                                ref={enquiryNameRef}
                                 required
                                 name="fullName"
+                                maxLength={100}
                                 value={enquiryForm.fullName}
                                 onChange={handleEnquiryChange}
                                 autoComplete="name"
                                 placeholder="John Doe"
-                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition focus:border-[#A054A0] focus:ring-2 focus:ring-[#A054A0]/20"
+                                aria-invalid={enquiryFieldErrors.fullName ? true : undefined}
+                                aria-describedby={enquiryFieldErrors.fullName ? "shortlist-enquiry-name-error" : undefined}
+                                className={`w-full rounded-xl border bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition focus:ring-2 focus:ring-[#A054A0]/20 ${enquiryFieldErrors.fullName ? "border-red-600 focus:border-red-600" : "border-slate-200 focus:border-[#A054A0]"}`}
                               />
                             </div>
+                            {enquiryFieldErrors.fullName && (
+                              <span id="shortlist-enquiry-name-error" className="mt-1 block text-xs font-medium text-red-700">
+                                {enquiryFieldErrors.fullName}
+                              </span>
+                            )}
                           </label>
 
-                          <label className="block">
-                            <span className="mb-1.5 block text-xs font-semibold text-slate-700">
+                          <div>
+                            <label
+                              htmlFor="shortlist-enquiry-phone"
+                              className="mb-1.5 block text-xs font-semibold text-slate-700"
+                            >
                               Phone Number{" "}
                               <span className="text-red-500">*</span>
-                            </span>
-                            <div className="relative">
-                              <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                              <input
-                                required
-                                type="tel"
-                                name="phone"
-                                value={enquiryForm.phone}
-                                onChange={handleEnquiryChange}
-                                autoComplete="tel"
-                                placeholder="+91 98765 43210"
-                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition focus:border-[#A054A0] focus:ring-2 focus:ring-[#A054A0]/20"
-                              />
+                            </label>
+                            <div className="flex gap-2">
+                              <label htmlFor="shortlist-enquiry-country" className="sr-only">
+                                Country code
+                              </label>
+                              <select
+                                id="shortlist-enquiry-country"
+                                value={enquiryCountryCode}
+                                onChange={(event) => {
+                                  const next =
+                                    PHONE_COUNTRIES.find((item) => item.code === event.target.value) ||
+                                    PHONE_COUNTRIES[0];
+                                  setEnquiryCountryCode(next.code);
+                                  setEnquiryForm((previous) => ({
+                                    ...previous,
+                                    phone: previous.phone.slice(0, next.max),
+                                  }));
+                                  setEnquiryFieldErrors((previous) => ({ ...previous, phone: "" }));
+                                }}
+                                className="w-[104px] shrink-0 rounded-xl border border-slate-200 bg-white px-2 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#A054A0] focus:ring-2 focus:ring-[#A054A0]/20"
+                              >
+                                {PHONE_COUNTRIES.map((item) => (
+                                  <option key={item.code} value={item.code}>
+                                    {item.code} {item.dial}
+                                  </option>
+                                ))}
+                              </select>
+                              <div className="relative min-w-0 flex-1">
+                                <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                <input
+                                  ref={enquiryPhoneRef}
+                                  id="shortlist-enquiry-phone"
+                                  required
+                                  type="tel"
+                                  inputMode="numeric"
+                                  name="phone"
+                                  value={enquiryForm.phone}
+                                  onChange={handleEnquiryChange}
+                                  autoComplete="tel-national"
+                                  placeholder={enquiryCountry.code === "IN" ? "98765 43210" : `${enquiryCountry.max} digits`}
+                                  aria-invalid={enquiryFieldErrors.phone ? true : undefined}
+                                  aria-describedby={enquiryFieldErrors.phone ? "shortlist-enquiry-phone-error" : undefined}
+                                  className={`w-full rounded-xl border bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition focus:ring-2 focus:ring-[#A054A0]/20 ${enquiryFieldErrors.phone ? "border-red-600 focus:border-red-600" : "border-slate-200 focus:border-[#A054A0]"}`}
+                                />
+                              </div>
                             </div>
-                          </label>
+                            {enquiryFieldErrors.phone && (
+                              <span id="shortlist-enquiry-phone-error" className="mt-1 block text-xs font-medium text-red-700">
+                                {enquiryFieldErrors.phone}
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -894,6 +990,7 @@ export default function WishlistClient() {
                               <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                               <input
                                 name="company"
+                                maxLength={150}
                                 value={enquiryForm.company}
                                 onChange={handleEnquiryChange}
                                 autoComplete="organization"
@@ -910,15 +1007,24 @@ export default function WishlistClient() {
                             <div className="relative">
                               <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                               <input
+                                ref={enquiryEmailRef}
                                 type="email"
                                 name="email"
+                                maxLength={254}
                                 value={enquiryForm.email}
                                 onChange={handleEnquiryChange}
                                 autoComplete="email"
                                 placeholder="john@example.com"
-                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition focus:border-[#A054A0] focus:ring-2 focus:ring-[#A054A0]/20"
+                                aria-invalid={enquiryFieldErrors.email ? true : undefined}
+                                aria-describedby={enquiryFieldErrors.email ? "shortlist-enquiry-email-error" : undefined}
+                                className={`w-full rounded-xl border bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 outline-none transition focus:ring-2 focus:ring-[#A054A0]/20 ${enquiryFieldErrors.email ? "border-red-600 focus:border-red-600" : "border-slate-200 focus:border-[#A054A0]"}`}
                               />
                             </div>
+                            {enquiryFieldErrors.email && (
+                              <span id="shortlist-enquiry-email-error" className="mt-1 block text-xs font-medium text-red-700">
+                                {enquiryFieldErrors.email}
+                              </span>
+                            )}
                           </label>
                         </div>
 
@@ -928,6 +1034,7 @@ export default function WishlistClient() {
                           </span>
                           <textarea
                             name="message"
+                            maxLength={1000}
                             value={enquiryForm.message}
                             onChange={handleEnquiryChange}
                             rows={3}

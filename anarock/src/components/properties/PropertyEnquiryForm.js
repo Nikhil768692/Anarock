@@ -250,7 +250,7 @@ export default function PropertyEnquiryForm({ property = null, source = "Contact
 
       <div>
         <label htmlFor={ids.email} className="mb-1.5 block text-sm font-semibold text-black">
-          Email <span className="font-normal text-slate-600">(optional)</span>
+          Email
         </label>
         <input
           ref={emailRef}
@@ -267,7 +267,7 @@ export default function PropertyEnquiryForm({ property = null, source = "Contact
 
       <div>
         <label htmlFor={ids.company} className="mb-1.5 block text-sm font-semibold text-black">
-          Company <span className="font-normal text-slate-600">(optional)</span>
+          Company
         </label>
         <input
           id={ids.company}
@@ -282,7 +282,7 @@ export default function PropertyEnquiryForm({ property = null, source = "Contact
 
       <div className="sm:col-span-2">
         <label htmlFor={ids.message} className="mb-1.5 block text-sm font-semibold text-black">
-          Your requirement <span className="font-normal text-slate-600">(optional)</span>
+          Your requirement
         </label>
         <textarea
           id={ids.message}
