@@ -3,7 +3,7 @@
 // Enquiry form. With a `property` (detail page) it sends the property's
 // website ID to /api/lead3, and the server links the CRM property record to
 // the new Lead. Without one (contact page) it sends a general enquiry to
-// /api/lead2.
+// /api/lead2. On the detail page it sits in a popup (PropertyEnquiryDialog).
 import { useId, useRef, useState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import PrivacyNotice from "@/components/common/PrivacyNotice";
@@ -24,7 +24,7 @@ const inputClass = (hasError) =>
       : "border-slate-300 focus:border-[#A054A0]"
   }`;
 
-export default function PropertyEnquiryForm({ property = null, source = "Contact page" }) {
+export default function PropertyEnquiryForm({ property = null, source = "Contact page", onDone = null }) {
   const baseId = useId();
   const ids = {
     name: `${baseId}-name`,
@@ -178,13 +178,23 @@ export default function PropertyEnquiryForm({ property = null, source = "Contact
         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1F7A4D]" aria-hidden="true" />
         <div>
           <p className="text-sm font-semibold text-black">{status.message}</p>
-          <button
-            type="button"
-            onClick={() => setStatus({ type: "", message: "" })}
-            className="mt-2 min-h-10 text-sm font-semibold text-[#7B2F77] underline underline-offset-2"
-          >
-            Send another enquiry
-          </button>
+          {onDone ? (
+            <button
+              type="button"
+              onClick={onDone}
+              className="mt-3 inline-flex min-h-10 items-center justify-center rounded-lg bg-[#8f3d8a] px-6 text-sm font-semibold text-white transition hover:bg-[#7a3376]"
+            >
+              Done
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setStatus({ type: "", message: "" })}
+              className="mt-2 min-h-10 text-sm font-semibold text-[#7B2F77] underline underline-offset-2"
+            >
+              Send another enquiry
+            </button>
+          )}
         </div>
       </div>
     );

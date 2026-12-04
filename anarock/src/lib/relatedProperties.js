@@ -1,6 +1,7 @@
-// "You might also be interested in" list for the property detail page.
-// Worked out on the server so the page gets only a few cards instead of
-// the whole inventory.
+// "You might also be interested in" list for the property detail page:
+// same city first, then same micro-market, same type and similar price,
+// then every other property. Worked out on the server and sent a page at a
+// time, so the detail page never renders the whole inventory at once.
 import { getAllProperties } from "@/lib/propertiesCache";
 import { toPublicProperties } from "@/lib/propertyMapper";
 
@@ -28,17 +29,31 @@ export function scoreRelated(current, item) {
   return score;
 }
 
-export async function getRelatedProperties(property, limit = RELATED_LIMIT) {
-  if (!property) return [];
+// The ranked list, read in pages: the detail page shows the first page and
+// loads the next ones as the visitor scrolls, until every property is shown.
+export async function getRelatedPage(property, { offset = 0, limit = RELATED_LIMIT } = {}) {
+  if (!property) return { items: [], hasMore: false, total: 0 };
   const currentId = String(property.id || "");
   const all = await getAllProperties();
 
   const ranked = (Array.isArray(all) ? all : [])
     .filter((item) => String(item?.id || "") !== currentId)
-    .map((item) => ({ item, score: scoreRelated(property, item) }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map(({ item }) => item);
+    .map((item, index) => ({ item, index, score: scoreRelated(property, item) }))
+    // Equal scores keep the stored order, so pages never overlap or skip.
+    .sort((a, b) => b.score - a.score || a.index - b.index);
 
-  return toPublicProperties(ranked);
+  const start = Math.max(0, Math.floor(Number(offset) || 0));
+  const size = Math.max(1, Math.min(48, Math.floor(Number(limit) || RELATED_LIMIT)));
+  const page = ranked.slice(start, start + size).map(({ item }) => item);
+
+  return {
+    items: toPublicProperties(page),
+    hasMore: start + size < ranked.length,
+    total: ranked.length,
+  };
+}
+
+export async function getRelatedProperties(property, limit = RELATED_LIMIT) {
+  const { items } = await getRelatedPage(property, { offset: 0, limit });
+  return items;
 }

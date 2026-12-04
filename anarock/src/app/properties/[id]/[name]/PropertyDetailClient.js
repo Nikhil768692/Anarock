@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PropertyCard from "@/components/properties/PropertyCard";
 import Breadcrumbs from "@/components/common/Breadcrumbs";
-import PropertyEnquiryForm from "@/components/properties/PropertyEnquiryForm";
+import PropertyEnquiryDialog from "@/components/properties/PropertyEnquiryDialog";
 import PropertyHighlights, {
   parseAiAttributes,
 } from "@/components/properties/PropertyHighlights";
@@ -34,6 +34,10 @@ const AUTO_SCROLL_INTERVAL = 25000;
 const COMPARE_STORAGE_KEY = "anarock_compare_properties";
 const MAX_COMPARE_PROPERTIES = 3;
 const MIN_COMPARE_PROPERTIES = 2;
+// "You might also be interested in": cards fetched per page as the visitor
+// scrolls a row, and how close to a row's end (in px) the next page starts.
+const RELATED_PAGE_SIZE = 8;
+const RELATED_LOAD_AHEAD_PX = 700;
 
 const IMAGE_FILES = [
   {
@@ -196,9 +200,18 @@ export default function PropertyDetailClient({
   });
   const [property, setProperty] = useState(initial.property);
   const [gallery, setGallery] = useState(initial.images);
-  const [related] = useState(() =>
+  // Starts with the server's first page; more pages are added as the
+  // visitor scrolls, until every other property has been shown.
+  const [related, setRelated] = useState(() =>
     Array.isArray(initialRelated) ? initialRelated : [],
   );
+  const [relatedHasMore, setRelatedHasMore] = useState(
+    () => Array.isArray(initialRelated) && initialRelated.length > 0,
+  );
+  const [relatedLoading, setRelatedLoading] = useState(false);
+  const relatedLoadingRef = useRef(false);
+  const relatedRowsRef = useRef([]);
+  const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [activeImg, setActiveImg] = useState(initial.activeKey);
   const [failedImages, setFailedImages] = useState(() => new Set());
   // Images that failed through the image optimizer and are retried by
@@ -284,6 +297,57 @@ export default function PropertyDetailClient({
       controller.abort();
     };
   }, [propertyId, initial.property]);
+
+  const loadMoreRelated = useCallback(async () => {
+    if (!propertyId || !relatedHasMore || relatedLoadingRef.current) return;
+    relatedLoadingRef.current = true;
+    setRelatedLoading(true);
+    try {
+      const response = await fetch(
+        `/api/properties/${encodeURIComponent(propertyId)}/related?offset=${related.length}&limit=${RELATED_PAGE_SIZE}`,
+      );
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data?.success) throw new Error("Related page failed");
+      const items = Array.isArray(data.data) ? data.data : [];
+      setRelated((previous) => {
+        const seen = new Set(previous.map((item) => getPropertyId(item)));
+        return [
+          ...previous,
+          ...items.filter((item) => !seen.has(getPropertyId(item))),
+        ];
+      });
+      setRelatedHasMore(Boolean(data.hasMore) && items.length > 0);
+    } catch {
+      // Stop asking on an error; the cards already shown stay.
+      setRelatedHasMore(false);
+    } finally {
+      relatedLoadingRef.current = false;
+      setRelatedLoading(false);
+    }
+  }, [propertyId, relatedHasMore, related.length]);
+
+  // Load the next page when a row is scrolled close to its end.
+  const handleRelatedScroll = useCallback(
+    (event) => {
+      const row = event.currentTarget;
+      if (row.scrollLeft + row.clientWidth >= row.scrollWidth - RELATED_LOAD_AHEAD_PX) {
+        loadMoreRelated();
+      }
+    },
+    [loadMoreRelated],
+  );
+
+  // On a wide screen a row may not be long enough to scroll at all: keep
+  // loading until it is (or every property is shown).
+  useEffect(() => {
+    if (!relatedHasMore || relatedLoading) return;
+    const rows = relatedRowsRef.current.filter(Boolean);
+    if (rows.length === 0) return;
+    const tooShort = rows.some(
+      (row) => row.scrollWidth - row.clientWidth < RELATED_LOAD_AHEAD_PX,
+    );
+    if (tooShort) loadMoreRelated();
+  }, [related.length, relatedHasMore, relatedLoading, loadMoreRelated]);
 
   const { row1, row2 } = useMemo(() => {
     const r1 = [];
@@ -730,19 +794,15 @@ export default function PropertyDetailClient({
               </div>
 
               <div className="flex w-full min-w-0 shrink-0 items-center gap-2.5 lg:w-auto">
-                <a
-                  href="#enquire"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    const section = document.getElementById("enquire");
-                    section?.scrollIntoView({ behavior: "smooth", block: "start" });
-                    section?.querySelector("input")?.focus({ preventScroll: true });
-                  }}
+                <button
+                  type="button"
+                  onClick={() => setEnquiryOpen(true)}
+                  aria-haspopup="dialog"
                   className="inline-flex min-h-[40px] min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-[#8f3d8a] px-4 py-2 text-base font-semibold text-white shadow-sm transition-all duration-200 hover:bg-[#7a3376] active:scale-[0.98] sm:flex-none"
                 >
                   <Send className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Enquire</span>
-                </a>
+                </button>
                 <button
                   type="button"
                   onClick={handleCompareToggle}
@@ -1045,23 +1105,6 @@ export default function PropertyDetailClient({
             )}
           </section>
 
-          <section
-            id="enquire"
-            aria-labelledby="enquire-title"
-            className="mt-5 scroll-mt-28 rounded-xl border border-slate-800/15 bg-white p-5 shadow-sm sm:mt-6 sm:p-7 lg:mt-8 lg:p-8"
-          >
-            <h2
-              id="enquire-title"
-              className="text-base font-bold tracking-tight text-black sm:text-lg"
-            >
-              Enquire about this property
-            </h2>
-            <p className="mb-5 mt-1 text-sm text-slate-700">
-              Share your details and our team will contact you about{" "}
-              {property.name || "this property"}.
-            </p>
-            <PropertyEnquiryForm property={property} />
-          </section>
           {related.length > 0 && (
             <section
               ref={similarSectionRef}
@@ -1079,7 +1122,7 @@ export default function PropertyDetailClient({
                     You Might Also Be Interested In
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-500">
-                    Similar listings, matched by location, type and rent.
+                    All available listings, starting with the closest match by location, type and rent.
                   </p>
                 </div>
 
@@ -1097,7 +1140,11 @@ export default function PropertyDetailClient({
 
               <div className="space-y-4">
                 {row1.length > 0 && (
-                  <div className="-mx-1 flex gap-3.5 overflow-x-auto px-1 pb-3 pt-1 snap-x snap-mandatory scrollbar-none sm:gap-4">
+                  <div
+                    ref={(node) => { relatedRowsRef.current[0] = node; }}
+                    onScroll={handleRelatedScroll}
+                    className="-mx-1 flex gap-3.5 overflow-x-auto px-1 pb-3 pt-1 snap-x snap-mandatory scrollbar-none sm:gap-4"
+                  >
                     {row1.map((item) => (
                       <div
                         key={getPropertyId(item)}
@@ -1152,7 +1199,11 @@ export default function PropertyDetailClient({
                   </div>
                 )}
                 {row2.length > 0 && (
-                  <div className=" flex gap-3.5 overflow-x-auto px-1 pb-3 pt-1 snap-x snap-mandatory scrollbar-none sm:gap-4">
+                  <div
+                    ref={(node) => { relatedRowsRef.current[1] = node; }}
+                    onScroll={handleRelatedScroll}
+                    className=" flex gap-3.5 overflow-x-auto px-1 pb-3 pt-1 snap-x snap-mandatory scrollbar-none sm:gap-4"
+                  >
                     {row2.map((item) => (
                       <div
                         key={getPropertyId(item)}
@@ -1207,6 +1258,9 @@ export default function PropertyDetailClient({
                   </div>
                 )}
               </div>
+              <p role="status" className="mt-1 min-h-5 text-center text-xs text-slate-600">
+                {relatedLoading ? "Loading more properties…" : ""}
+              </p>
             </section>
           )}
         </div>
@@ -1261,6 +1315,11 @@ export default function PropertyDetailClient({
           </div>
         )}
       </div>
+      <PropertyEnquiryDialog
+        property={property}
+        open={enquiryOpen}
+        onClose={() => setEnquiryOpen(false)}
+      />
     </>
   );
 }
