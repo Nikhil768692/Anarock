@@ -81,7 +81,7 @@ export default function Footer() {
         </div>
         <div className="h-px w-full bg-[#A054A0]" />
         <div className="flex flex-col items-center gap-4 py-5 text-center min-[480px]:py-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-6 sm:text-left">
-          <p className="text-[11px] leading-5 text-white/80 min-[400px]:text-[12px] sm:text-[12px]">© {new Date().getFullYear()} Anarock Property Consultants Pvt Ltd. All Rights Reserved.</p>
+          <p className="text-[11px] leading-5 text-white/80 min-[400px]:text-[12px] sm:text-[12px]">© <span suppressHydrationWarning>{new Date().getFullYear()}</span> Anarock Property Consultants Pvt Ltd. All Rights Reserved.</p>
           <nav aria-label="Legal" className="flex flex-wrap
               items-center
               justify-center

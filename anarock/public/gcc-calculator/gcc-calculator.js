@@ -24,12 +24,12 @@ const ROLES = [
 ];
 
 const LOCS = {
-  usw:{n:"US — West Coast",       base:186000, inf:.035, rent:72},
-  use:{n:"US — East Coast",       base:167000, inf:.035, rent:76},
-  usc:{n:"US — Central / Midwest",base:143000, inf:.033, rent:34},
-  uk :{n:"UK — London",           base:128000, inf:.040, rent:112},
-  ukr:{n:"UK — Regional",         base:101000, inf:.040, rent:46},
-  eu :{n:"EU — Western Europe",   base:124000, inf:.035, rent:58},
+  usw:{n:"US - West Coast",       base:186000, inf:.035, rent:72},
+  use:{n:"US - East Coast",       base:167000, inf:.035, rent:76},
+  usc:{n:"US - Central / Midwest",base:143000, inf:.033, rent:34},
+  uk :{n:"UK - London",           base:128000, inf:.040, rent:112},
+  ukr:{n:"UK - Regional",         base:101000, inf:.040, rent:46},
+  eu :{n:"EU - Western Europe",   base:124000, inf:.035, rent:58},
   nor:{n:"Nordics",               base:130000, inf:.033, rent:52},
   ca :{n:"Canada",                base:117000, inf:.033, rent:38},
   anz:{n:"Australia / NZ",        base:126000, inf:.035, rent:55},
@@ -47,15 +47,15 @@ const CITIES = {
 };
 
 const SEN = {
-  del:{n:"Delivery-weighted — junior heavy", m:0.82},
-  bal:{n:"Balanced — mostly mid-level",      m:1.00},
-  sr :{n:"Senior-weighted — owns outcomes",  m:1.32},
-  coe:{n:"Centre of excellence — staff/lead",m:1.60}
+  del:{n:"Delivery-weighted - junior heavy", m:0.82},
+  bal:{n:"Balanced - mostly mid-level",      m:1.00},
+  sr :{n:"Senior-weighted - owns outcomes",  m:1.32},
+  coe:{n:"Centre of excellence - staff/lead",m:1.60}
 };
 
 const OPS = {
   direct:{n:"Own entity (direct)",  fixed:185000, it:2400, fitShare:1.0, margin:0,    xfer:0,
-          h:"Full control and IP. Slowest to stand up — 4–7 months for entity, banking and statutory registration."},
+          h:"Full control and IP. Slowest to stand up - 4–7 months for entity, banking and statutory registration."},
   bot:   {n:"Build–Operate–Transfer",fixed:60000,  it:1200, fitShare:0.35, margin:.14, xfer:24,
           h:"Live in ~10 weeks. Partner margin until transfer, then a buyout fee at month 24."},
   eor:   {n:"EOR / managed staffing",fixed:15000,  it:900,  fitShare:0,   margin:.19,  xfer:0,
@@ -63,21 +63,21 @@ const OPS = {
 };
 
 
-/* Desk ratio by workplace model — the single biggest driver of occupancy cost,
+/* Desk ratio by workplace model - the single biggest driver of occupancy cost,
    and the reason a remote home team has almost no real estate to save. */
 const WS = {
   o5 :{n:"In office, five days", r:1.00},
-  h3 :{n:"Hybrid — three days in", r:0.75},
-  h2 :{n:"Hybrid — two days in",  r:0.60},
+  h3 :{n:"Hybrid - three days in", r:0.75},
+  h2 :{n:"Hybrid - two days in",  r:0.60},
   rem:{n:"Remote-first",          r:0.15}
 };
 
 /* How much home occupancy you can actually shed. Signing a GCC lease does not
    cancel the one you already have. */
 const LEASE = {
-  no  :{n:"No — locked in, no sublet",              r:0},
-  part:{n:"Partly — sublet or consolidate floors",  r:0.5},
-  yes :{n:"Yes — flexible space or lease expiring", r:1.0}
+  no  :{n:"No - locked in, no sublet",              r:0},
+  part:{n:"Partly - sublet or consolidate floors",  r:0.5},
+  yes :{n:"Yes - flexible space or lease expiring", r:1.0}
 };
 
 /* editable assumptions */
@@ -126,7 +126,7 @@ function occupancy(s){
 }
 
 /* Employment cost and occupancy cost are modelled separately. Role benchmarks are
-   employment only — salary, statutory, benefits, IT and G&A. Real estate is its own
+   employment only - salary, statutory, benefits, IT and G&A. Real estate is its own
    line, because the desk ratio on each side changes it by an order of magnitude. */
 function model(s){
   const hc = ROLES.reduce((a,r)=>a+s.counts[r.id],0);
@@ -431,8 +431,8 @@ function drawCurve(R){
     ? `Crosses zero in month ${R.be}. Peak funding need ${fUSD(R.peak)}.`
     : `Does not cross zero within ${Math.round(S.hz/12)} years.`;
   $("curveDesc").textContent = R.be!==null
-    ? `Hatched area is money out — setup, ramp, parallel running. Solid area is money back. The curve is the number your CFO will ask for: ${fUSD(Math.abs(R.peak))} funded before month ${R.be}.`
-    : `The curve never returns above zero. Under these assumptions the case does not pay back inside the horizon — the usual culprits are a slow ramp, a coverage ratio above 1.3, or too small a team to absorb fixed setup cost.`;
+    ? `Hatched area is money out - setup, ramp, parallel running. Solid area is money back. The curve is the number your CFO will ask for: ${fUSD(Math.abs(R.peak))} funded before month ${R.be}.`
+    : `The curve never returns above zero. Under these assumptions the case does not pay back inside the horizon - the usual culprits are a slow ramp, a coverage ratio above 1.3, or too small a team to absorb fixed setup cost.`;
 }
 
 /* ---- year table ---- */
@@ -449,7 +449,7 @@ function drawYears(R){
         <td>${fUSD(y.avoided)}</td>
         <td>${fUSD(-y.india)}</td>
         <td class="${y.occ<=0?"v-pos":"v-neg"}">${fUSD(-y.occ)}</td>
-        <td>${y.one>0?fUSD(-y.one):"—"}</td>
+        <td>${y.one>0?fUSD(-y.one):"-"}</td>
         <td class="${y.net>=0?"v-pos":"v-neg"}">${fUSD(y.net)}</td>
         <td class="${y.cum>=0?"v-pos":"v-neg"}">${fUSD(y.cum)}</td>
       </tr>`).join("")}
@@ -496,7 +496,7 @@ function drawKpiTiles(R){
     <div class="kpi neg">
       <div class="k-l">Peak cash exposure</div>
       <div class="k-v num">${fUSD(R.peak)}</div>
-      <div class="k-s">Deepest point of the curve — the money you must fund</div>
+      <div class="k-s">Deepest point of the curve - the money you must fund</div>
     </div>
     <div class="kpi ${R.ssAnnualSaving>=0?"pos":"neg"}">
       <div class="k-l">Steady-state saving</div>
@@ -552,7 +552,7 @@ function drawBench(R){
     const gap=hEff>0?(1-iEff/hEff)*100:0;
     return `<tr class="${c?"":"off"}" data-r="${r.id}">
       <td>${r.n}</td>
-      <td class="calc">${c||"—"}</td>
+      <td class="calc">${c||"-"}</td>
       <td><input type="number" data-f="india" step="${curStep(1000)}" min="0" value="${Math.round(toCur(iBase))}"
            class="${S.indiaOv[r.id]!=null?"edited":""}" aria-label="${r.n} India base cost"></td>
       <td><input type="number" data-f="home" step="${curStep(1000)}" min="0" value="${Math.round(toCur(hAbs))}"
@@ -566,7 +566,7 @@ function drawBench(R){
     <thead><tr>
       <th>Role</th><th>Heads</th>
       <th>India base<br><span style="text-transform:none;letter-spacing:0;font-size:9px">Bengaluru, mid</span></th>
-      <th>${LOCS[S.loc].n.replace(/ — /,"<br>")}<br><span style="text-transform:none;letter-spacing:0;font-size:9px">mid-level</span></th>
+      <th>${LOCS[S.loc].n.replace(/ - /,"<br>")}<br><span style="text-transform:none;letter-spacing:0;font-size:9px">mid-level</span></th>
       <th>Effective India<br><span style="text-transform:none;letter-spacing:0;font-size:9px">after city &amp; seniority</span></th>
       <th>Effective home<br><span style="text-transform:none;letter-spacing:0;font-size:9px">after seniority</span></th>
       <th>Gap</th>
@@ -670,14 +670,14 @@ function drawUnit(R){
         <p class="hint" style="margin-top:7px">Per home head, employment plus occupancy, year ${Math.round(S.hz/12)}</p>
       </div>
       <div>
-        <div class="eyebrow">${CITIES[S.city].n} — ${OPS[S.op].n}</div>
+        <div class="eyebrow">${CITIES[S.city].n} - ${OPS[S.op].n}</div>
         <div class="num ue-v" style="color:var(--gain)">${fFull(b)}</div>
         ${bar(b,"var(--gain)")}
         <p class="hint" style="margin-top:7px">Per India head, incl. attrition, governance and occupancy, ${S.sub.toFixed(2)} heads per home head</p>
       </div>
     </div>
     <p class="hint" style="margin-top:16px;padding-top:13px;border-top:1px solid var(--rule-soft)">
-      Effective saving per home head replaced is ${fFull(a-b*S.sub)} a year once ${S.sub.toFixed(2)} India heads are counted against each one — not the ${fFull(a-b)} a headline salary comparison would suggest.
+      Effective saving per home head replaced is ${fFull(a-b*S.sub)} a year once ${S.sub.toFixed(2)} India heads are counted against each one - not the ${fFull(a-b)} a headline salary comparison would suggest.
     </p>`;
 }
 

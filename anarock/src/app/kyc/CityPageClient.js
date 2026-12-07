@@ -1024,9 +1024,9 @@ function RequirementForm({ city, micromarkets, unit }) {
           Tell us what you need. We’ll bring you the shortlist.
         </h2>
         <p className="mt-3 text-sm leading-6 text-black/75">
-          Share your requirement once. A {city} advisor calls you within{" "}
-          {ADVISOR_CALLBACK_HOURS} hours with options, including spaces not
-          listed online.
+          Share your requirement once. Our {city} team will get in touch with
+          you within {ADVISOR_CALLBACK_HOURS} hours with options, including
+          spaces not listed online.
         </p>
         <ul className="mt-5 space-y-2.5">
           {FORM_BENEFITS.map((item) => (
