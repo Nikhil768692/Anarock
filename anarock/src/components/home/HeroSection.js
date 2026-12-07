@@ -797,8 +797,7 @@ export default function HeroSection({ locationData }) {
                       type="button"
                       key={idx}
                       onClick={() => setPrompt(samplePrompt)}
-                      title={samplePrompt}
-                      className={`max-w-full truncate rounded-xl border border-[#A054A0]/20 bg-white/70 px-3.5 py-2 text-[11px] font-medium text-black transition-all hover:border-[#A054A0] hover:bg-white hover:text-[#A054A0] sm:max-w-[340px] sm:text-xs ${FOCUS_RING}`}
+                      className={`max-w-full whitespace-normal break-words rounded-xl border border-[#A054A0]/20 bg-white/70 px-3.5 py-2 text-left text-[11px] font-medium text-black transition-all hover:border-[#A054A0] hover:bg-white hover:text-[#A054A0] sm:text-xs ${FOCUS_RING}`}
                     >
                       {samplePrompt}
                     </button>
