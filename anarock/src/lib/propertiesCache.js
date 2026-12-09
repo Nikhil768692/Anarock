@@ -1,5 +1,6 @@
 import { getPropertiesTable } from "@/lib/catalyst";
 import { mapProperty } from "@/lib/propertyMapper";
+import { isPublishable } from "@/lib/publishRules";
 import { logger } from "@/lib/logger";
 
 const g = globalThis;
@@ -116,7 +117,9 @@ async function fetchAllFromCatalyst() {
         continue;
       }
       const propertyId = getPropertyId(property);
-      if (!propertyId) {
+      // Test and permanently unavailable records never reach any page,
+      // search, sitemap or direct address.
+      if (!propertyId || !isPublishable(property)) {
         continue;
       }
       properties.push(property);

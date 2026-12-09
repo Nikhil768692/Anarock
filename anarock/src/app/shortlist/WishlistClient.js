@@ -7,6 +7,7 @@ import Breadcrumbs from "@/components/common/Breadcrumbs";
 import PrivacyNotice from "@/components/common/PrivacyNotice";
 import PropertyCard from "@/components/properties/PropertyCard";
 import { useWishlist } from "@/lib/wishlist";
+import { useDialog } from "@/lib/useDialog";
 import { useCompareSelection } from "@/lib/compareSelection";
 import { fetchPropertiesByIds } from "@/lib/fetchPropertiesByIds";
 import {
@@ -360,6 +361,7 @@ export default function WishlistClient() {
     setEnquiryError("");
     setEnquirySuccess(false);
   };
+  const enquiryDialogRef = useDialog(isEnquiryOpen, closeEnquiryForm);
 
   const handleRemoveFromEnquiry = (propertyId) => {
     setEnquirySelection((prev) => {
@@ -734,7 +736,14 @@ export default function WishlistClient() {
                 }
               }}
             >
-              <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl">
+              <div
+                ref={enquiryDialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="shortlist-enquiry-title"
+                tabIndex={-1}
+                className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl outline-none"
+              >
                 <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/50 px-6 py-5">
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#A054A0]/10 text-[#A054A0]">
@@ -744,7 +753,7 @@ export default function WishlistClient() {
                       <span className="text-[11px] font-bold uppercase tracking-wider text-[#A054A0]">
                         Property Enquiry
                       </span>
-                      <h2 className="text-xl font-bold text-slate-900">
+                      <h2 id="shortlist-enquiry-title" className="text-xl font-bold text-slate-900">
                         Fill your Contact Details to Raise an Enquiry
                       </h2>
                     </div>

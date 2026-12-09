@@ -6,17 +6,24 @@ import { NextResponse } from "next/server";
 // (for example the GCC calculator file and Cloudflare Turnstile).
 const isDev = process.env.NODE_ENV === "development";
 
+// Hosts used by GA4, PageSense and SalesIQ (they load only after cookie
+// consent and when configured). Zoho hosts differ by data centre (.in, .com,
+// .eu): check the browser console after switching them on.
+const ANALYTICS_HOSTS =
+  "https://*.google-analytics.com https://*.googletagmanager.com https://*.pagesense.io https://*.zoho.in https://*.zohopublic.in https://*.zohocdn.com";
+const CHAT_SOCKETS = "wss://*.zoho.in wss://*.zohopublic.in";
+
 function contentSecurityPolicy(nonce) {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ""}`,
     // Inline style attributes are used by the UI libraries; styles cannot run code.
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://*.zohocdn.com",
     // Advisor photos and other CMS images can come from any HTTPS host.
     "img-src 'self' data: blob: https:",
-    "font-src 'self' data:",
-    `connect-src 'self' https://challenges.cloudflare.com${isDev ? " ws:" : ""}`,
-    "frame-src https://challenges.cloudflare.com",
+    "font-src 'self' data: https://*.zohocdn.com",
+    `connect-src 'self' https://challenges.cloudflare.com ${ANALYTICS_HOSTS} ${CHAT_SOCKETS}${isDev ? " ws:" : ""}`,
+    "frame-src https://challenges.cloudflare.com https://*.zoho.in https://*.zohopublic.in",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "form-action 'self'",

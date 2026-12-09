@@ -264,6 +264,7 @@ export default function ListYourPropertyPage() {
                     currency,
                     unit,
                     location: getUserLocation(),
+                    consent: formConsent,
                     ...guard.values(),
                 }),
             });

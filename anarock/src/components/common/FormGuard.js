@@ -106,7 +106,7 @@ export function useFormGuard() {
 
   const values = useCallback(
     () => ({
-      website: honeypot,
+      hpCheck: honeypot,
       formFillMs: startedAtRef.current
         ? Math.max(0, Date.now() - startedAtRef.current)
         : 0,
@@ -140,10 +140,12 @@ export function useFormGuard() {
         }}
       >
         <label>
-          Website
+          Leave this field empty
           <input
             type="text"
-            name="website"
+            name="hpCheck"
+            data-1p-ignore
+            data-lpignore="true"
             tabIndex={-1}
             autoComplete="off"
             value={honeypot}

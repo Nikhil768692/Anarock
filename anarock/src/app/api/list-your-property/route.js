@@ -210,6 +210,14 @@ export async function POST(request) {
             );
     }
 
+    // The visitor must have confirmed the declaration (privacy policy).
+    if (body.data.consent !== true) {
+        return NextResponse.json(
+            { success: false, message: "Please confirm the declaration to continue." },
+            { status: 400 },
+        );
+    }
+
     const { method, currency, unit, location } = body.data;
     const form = body.data.form && typeof body.data.form === "object" ? body.data.form : {};
 

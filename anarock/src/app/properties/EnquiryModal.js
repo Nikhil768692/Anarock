@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { getPropertyId, getPropertyImageUrl, getPropertySlug } from "./propertiesShared";
+import { useDialog } from "@/lib/useDialog";
 
 export default function EnquiryModal({
   closeEnquiryForm,
@@ -32,6 +33,8 @@ export default function EnquiryModal({
   handleRemoveFromEnquiry,
   isSubmittingEnquiry,
 }) {
+  const dialogRef = useDialog(true, closeEnquiryForm);
+
   return (
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-md transition-all duration-300"
@@ -41,7 +44,14 @@ export default function EnquiryModal({
         }
       }}
     >
-      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-100 bg-white shadow-2xl">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="list-enquiry-title"
+        tabIndex={-1}
+        className="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-100 bg-white shadow-2xl outline-none"
+      >
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/50 px-6 py-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A054A0]/10 text-[#A054A0]">
@@ -51,7 +61,7 @@ export default function EnquiryModal({
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#A054A0]">
                 Property Enquiry
               </span>
-              <h2 className="text-xl font-bold text-slate-900">
+              <h2 id="list-enquiry-title" className="text-xl font-bold text-slate-900">
                 Fill your Contact Details to Raise an Enquiry
 
               </h2>

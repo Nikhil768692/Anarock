@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import CookieSettingsButton from "@/components/common/CookieSettingsButton";
 import Image from "next/image";
 export default function Footer() {
   return (
@@ -105,6 +106,8 @@ export default function Footer() {
             <FooterLegalLink href="/rera">RERA</FooterLegalLink>
 
             <FooterLegalLink href="/terms-of-use">Terms of Use</FooterLegalLink>
+
+            <CookieSettingsButton className="inline-flex min-h-6 items-center whitespace-nowrap transition-colors duration-200 hover:text-white" />
           </nav>
         </div>
       </div>

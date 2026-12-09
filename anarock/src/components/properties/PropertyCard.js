@@ -152,7 +152,7 @@ function PropertyCard({
   const areaValue = Number(property?.totalLeasableAreaAvailable,);
   const hasArea = Number.isFinite(areaValue) && areaValue > 0;
   const seatsOffered = getFirstValue(property, ["NoOfSeatsOffered",], "-",);
-  const operator = getFirstValue(property, ["operator"], "-",);
+  const operator = getFirstValue(property, ["operatorName", "operator"], "-",);
   const handleCompareClick = (event) => {
     event.preventDefault();
     event.stopPropagation();

@@ -54,3 +54,12 @@ test("the crmID column is read as text and never as a rounded number", () => {
   assert.equal(mapProperty({ ROWID: "1", crmID: "1164552000000579310" }).crmID, "1164552000000579310");
   assert.equal(mapProperty({ ROWID: "1", crmID: 1164552000000579310 }).crmID, "");
 });
+
+test("test and permanently unavailable records are not published", async () => {
+  const { isPublishable } = await import("@/lib/publishRules");
+  assert.equal(isPublishable({ id: "1", name: "FH Testing", availability: "Available" }), false);
+  assert.equal(isPublishable({ id: "2", name: "Test CBD Pune" }), false);
+  assert.equal(isPublishable({ id: "3", name: "Tower B", availability: "Permanently Unavailable" }), false);
+  assert.equal(isPublishable({ id: "4", name: "Attest Towers", availability: "Not Available" }), true);
+  assert.equal(isPublishable({ id: "5", name: "Prestige Tech Park" }), true);
+});

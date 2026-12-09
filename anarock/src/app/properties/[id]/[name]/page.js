@@ -88,6 +88,10 @@ export async function generateMetadata({ params }) {
     .filter(Boolean)
     .join(" ");
 
+  // First property photo as the preview image when the link is shared.
+  const gallery = await getCachedPropertyImages(property).catch(() => []);
+  const images = gallery?.[0]?.url ? [gallery[0].url] : undefined;
+
   return {
     title: `${name} | Commercial Property`,
     description,
@@ -126,13 +130,48 @@ export async function generateMetadata({ params }) {
       siteName: "Anarock",
       locale: "en_IN",
       type: "website",
+      ...(images && { images }),
     },
 
     twitter: {
       card: "summary_large_image",
       title: `${name} | Commercial Property | Anarock`,
       description,
+      ...(images && { images }),
     },
+  };
+}
+
+// schema.org data for search results, built from public fields only.
+function listingJsonLd(property, gallery) {
+  const coworking = /co-?working|managed/i.test(property.officeType || "");
+  const price = Number(coworking ? property.monthlyCostPerSeat : property.quotedRent);
+  return {
+    "@context": "https://schema.org",
+    "@type": ["RealEstateListing", "Product"],
+    name: property.name,
+    url: `${SITE_URL}/properties/${encodeURIComponent(property.id)}/${createSlug(property.name)}`,
+    image: (Array.isArray(gallery) ? gallery : []).map((item) => item.url).filter(Boolean),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: property.address || undefined,
+      addressLocality: property.city || undefined,
+      addressCountry: "IN",
+    },
+    offers:
+      price > 0
+        ? {
+            "@type": "Offer",
+            businessFunction: "http://purl.org/goodrelations/v1#LeaseOut",
+            priceCurrency: "INR",
+            priceSpecification: {
+              "@type": "UnitPriceSpecification",
+              price,
+              priceCurrency: "INR",
+              unitText: coworking ? "per seat per month" : "per sq ft per month",
+            },
+          }
+        : undefined,
   };
 }
 
@@ -173,12 +212,22 @@ export default async function PropertyDetailPage({ params }) {
     getRelatedProperties(property).catch(() => []),
   ]);
 
+  const publicProperty = toPublicProperty(property);
+
   return (
-    <PropertyDetailClient
-      propertyId={id}
-      initialProperty={toPublicProperty(property)}
-      initialGallery={Array.isArray(gallery) ? gallery : []}
-      initialRelated={related}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(listingJsonLd(publicProperty, gallery)).replace(/</g, "\\u003c"),
+        }}
+      />
+      <PropertyDetailClient
+        propertyId={id}
+        initialProperty={publicProperty}
+        initialGallery={Array.isArray(gallery) ? gallery : []}
+        initialRelated={related}
+      />
+    </>
   );
 }

@@ -795,13 +795,15 @@ export default function EnquiryDialog({ onClose, currencyCode, unit }) {
                             placeholder="Enter phone number"
                             required
                             autoComplete="tel"
+                            aria-invalid={phoneError ? true : undefined}
+                            aria-describedby={phoneError ? "enquiry-phone-error" : undefined}
                             className="w-full flex-1 rounded-r-xl bg-transparent px-3 text-[14px] font-medium text-black outline-none placeholder:text-black/40 sm:text-[15px] 2xl:text-[17px] 2xl:px-5"
                           />
                         </div>
                       </div>
 
                       {phoneError ? (
-                        <p className="mt-1.5 text-[12px] font-medium leading-4 text-[#A054A0] 2xl:text-[13px]">
+                        <p id="enquiry-phone-error" role="alert" className="mt-1.5 text-[12px] font-medium leading-4 text-[#A054A0] 2xl:text-[13px]">
                           {phoneError}
                         </p>
                       ) : phone ? (
@@ -876,6 +878,8 @@ export default function EnquiryDialog({ onClose, currencyCode, unit }) {
                         type="email"
                         placeholder="Enter your email"
                         autoComplete="email"
+                        aria-invalid={emailError ? true : undefined}
+                        aria-describedby={emailError ? "enquiry-email-error" : undefined}
                         value={email ?? ""}
                         onChange={(event) => {
                           setEmail(event.target.value);
@@ -889,7 +893,7 @@ export default function EnquiryDialog({ onClose, currencyCode, unit }) {
                           }`}
                       />
                       {emailError && (
-                        <p className="mt-1.5 text-[12px] font-medium leading-4 text-[#A054A0] 2xl:text-[13px]">
+                        <p id="enquiry-email-error" role="alert" className="mt-1.5 text-[12px] font-medium leading-4 text-[#A054A0] 2xl:text-[13px]">
                           {emailError}
                         </p>
                       )}

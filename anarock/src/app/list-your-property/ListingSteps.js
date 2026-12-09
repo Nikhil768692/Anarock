@@ -18,6 +18,7 @@ import {
     Sparkles,
     UserRound,
 } from "lucide-react";
+import PrivacyNotice from "@/components/common/PrivacyNotice";
 import { STEPS, propertyTypes } from "./listingShared";
 import {
     CitySelect,
@@ -298,6 +299,7 @@ export function ContactDetails({ form, errors, updateField, phoneCountry, setPho
                         <p className="mt-1 text-xs leading-5 text-black/50">
                             Your contact details will be used for verification and communication regarding your listing.
                         </p>
+                        <PrivacyNotice className="mt-2" />
                     </div>
                 </div>
             </div>
@@ -527,7 +529,7 @@ export function ListingForm({
                         <div>
                             <p className="text-sm font-semibold">I confirm that the information provided is accurate.</p>
                             <p className="mt-1 text-xs leading-5 text-black/50">
-                                I agree to the platform&apos;s privacy policy and understand that the information may be reviewed by the property administration team before publication.
+                                I agree to the platform&apos;s <a href="/privacy-policy" target="_blank" rel="noopener" className="font-semibold text-[#7B2F77] underline underline-offset-2">privacy policy<span className="sr-only"> (opens in a new tab)</span></a> and understand that the information may be reviewed by the property administration team before publication.
                             </p>
                         </div>
                     </label>
@@ -628,7 +630,7 @@ export function ReviewSubmission({
                             <div>
                                 <p className="text-sm font-semibold text-black">I confirm that the information provided is accurate.</p>
                                 <p className="mt-1 text-xs leading-5 text-[#3F3A40]">
-                                    I agree to be contacted regarding my property listing and to the platform&apos;s privacy policy, and understand that my information may be used for verification purposes.
+                                    I agree to be contacted regarding my property listing and to the platform&apos;s <a href="/privacy-policy" target="_blank" rel="noopener" className="font-semibold text-[#7B2F77] underline underline-offset-2">privacy policy<span className="sr-only"> (opens in a new tab)</span></a>, and understand that my information may be used for verification purposes.
                                 </p>
                             </div>
                         </label>

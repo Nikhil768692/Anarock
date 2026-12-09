@@ -36,7 +36,7 @@ const MAX_LENGTHS = Object.freeze({
     pincode: 20,
     requirementCity: 100,
     requirementType: 100,
-    message: 32000,
+    message: 2000,
 });
 
 
@@ -280,16 +280,6 @@ export async function POST(request) {
             "",
         );
 
-        const latitude =
-            location?.latitude ?? location?.lat ?? body?.latitude ?? "";
-
-        const longitude =
-            location?.longitude ??
-            location?.lng ??
-            location?.lon ??
-            body?.longitude ??
-            "";
-
         const detectedLocation = normalizeText(
             location?.displayName ||
             [addressCity, state, country].filter(Boolean).join(", "),
@@ -475,12 +465,6 @@ export async function POST(request) {
             if (pincode) {
                 descriptionParts.push(`Current location pincode: ${pincode}`);
             }
-            if (latitude !== "" && latitude !== null && latitude !== undefined) {
-                descriptionParts.push(`Current latitude: ${latitude}`);
-            }
-            if (longitude !== "" && longitude !== null && longitude !== undefined) {
-                descriptionParts.push(`Current longitude: ${longitude}`);
-            }
             if (message) {
                 descriptionParts.push(`Customer message: ${message}`);
             }
@@ -557,9 +541,12 @@ export async function POST(request) {
         logger.error("[API] LEAD CREATION ERROR", {
             requestId,
             code: error?.code || "UNKNOWN_ERROR",
-            message: error?.message || "Unknown error",
             status: error?.httpStatus || 500,
-            zohoResponse: error?.zohoResponse || null,
+            // Zoho's reply can echo the visitor's details: log only its code.
+            zohoCode:
+                error?.zohoResponse?.data?.[0]?.code ||
+                error?.zohoResponse?.code ||
+                null,
         });
 
         if (error?.code === "ZOHO_AUTH_RATE_LIMITED") {
@@ -567,7 +554,7 @@ export async function POST(request) {
                 {
                     success: false,
                     message:
-                        "Zoho authentication is temporarily rate limited. Please try again after a few minutes.",
+                        "We are receiving many requests. Please try again after a few minutes.",
                     errorCode: "ZOHO_AUTH_RATE_LIMITED",
                     requestId,
                 },

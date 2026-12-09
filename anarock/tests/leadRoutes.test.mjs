@@ -35,7 +35,7 @@ const form = (extra = {}) => ({
   phone: "+919876543210",
   fullPhone: "+919876543210",
   formFillMs: 5000,
-  website: "",
+  hpCheck: "",
   ...extra,
 });
 
@@ -63,7 +63,7 @@ for (const [name, handler] of [["/api/leads", leads], ["/api/lead2", lead2]]) {
 
   test(`${name}: a bot filling the hidden field gets a reply but nothing is sent to the CRM`, async (t) => {
     const calls = fakeCrm(t, { duplicate: false });
-    const result = await (await handler(request(form({ website: "spam" })))).json();
+    const result = await (await handler(request(form({ hpCheck: "spam" })))).json();
     assert.equal(result.success, true);
     assert.equal(calls.length, 0);
   });

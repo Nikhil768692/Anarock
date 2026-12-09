@@ -4,6 +4,8 @@ import { connection } from "next/server";
 
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import CookieConsent from "@/components/common/CookieConsent";
+import Analytics from "@/components/common/Analytics";
 import { WishlistProvider } from "@/lib/wishlist";
 
 const inter = Inter({
@@ -37,6 +39,9 @@ export const metadata = {
   ],
 
   authors: [{ name: "Anarock" }],
+
+  // Search Console ownership tag (GOOGLE_SITE_VERIFICATION).
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
 
   openGraph: {
     type: "website",
@@ -127,6 +132,8 @@ export default async function RootLayout({ children }) {
             {children}
           </main>
           <Footer />
+          <CookieConsent />
+          <Analytics />
         </WishlistProvider>
       </body>
     </html>

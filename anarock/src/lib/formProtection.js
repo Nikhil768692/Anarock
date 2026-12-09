@@ -1,5 +1,5 @@
 // Bot checks for the public forms. Every form sends three extra fields:
-//   website        – a hidden "honeypot" input. People never see it, so it is
+//   hpCheck        – a hidden "honeypot" input. People never see it, so it is
 //                    always empty; simple bots fill it in.
 //   formFillMs     – how long the form was open before it was sent, measured
 //                    in the browser (so a wrong visitor clock does not matter).
@@ -15,10 +15,28 @@ const TURNSTILE_VERIFY_URL =
   "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 const TURNSTILE_TIMEOUT_MS = 8000;
 
-export const FORM_GUARD_FIELDS = ["website", "formFillMs", "turnstileToken"];
+export const FORM_GUARD_FIELDS = ["hpCheck", "formFillMs", "turnstileToken"];
 
 export function isTurnstileEnabled() {
   return Boolean(process.env.TURNSTILE_SECRET_KEY);
+}
+
+// Make a missing setting visible in the production logs.
+const PROTECTION_SETTINGS = [
+  "TURNSTILE_SECRET_KEY",
+  "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
+  "UPSTASH_REDIS_REST_URL",
+  "UPSTASH_REDIS_REST_TOKEN",
+];
+if (
+  process.env.NODE_ENV === "production" &&
+  process.env.NEXT_PHASE !== "phase-production-build" &&
+  process.env.VERCEL_ENV !== "preview"
+) {
+  const missing = PROTECTION_SETTINGS.filter((name) => !process.env[name]);
+  if (missing.length) {
+    logger.error(`[Form protection] Not fully protected, missing: ${missing.join(", ")}`);
+  }
 }
 
 async function verifyTurnstile(token, request) {
@@ -58,7 +76,7 @@ export async function checkFormSubmission(request, body) {
     };
   }
 
-  const honeypot = body?.website;
+  const honeypot = body?.hpCheck;
   if (typeof honeypot === "string" ? honeypot.trim() : honeypot) {
     logger.warn("[Form protection] Dropped: hidden field was filled.");
     return { ok: false, silent: true };
@@ -76,8 +94,15 @@ export async function checkFormSubmission(request, body) {
   }
 
   if (elapsed < MIN_FILL_TIME_MS) {
-    logger.warn(`[Form protection] Dropped: form sent after ${elapsed} ms.`);
-    return { ok: false, silent: true };
+    // A real visitor using autofill can be this fast, so say what happened
+    // instead of pretending the enquiry was sent.
+    logger.warn(`[Form protection] Refused: form sent after ${elapsed} ms.`);
+    return {
+      ok: false,
+      status: 400,
+      code: "FORM_TOO_FAST",
+      message: "That was quick. Please wait a moment and send the form again.",
+    };
   }
 
   if (isTurnstileEnabled()) {

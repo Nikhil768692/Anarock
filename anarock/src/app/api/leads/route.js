@@ -342,7 +342,7 @@ export async function POST(request) {
         {
           success: false,
           message:
-            "Zoho authentication is temporarily rate limited. Please try again after a few minutes.",
+            "We are receiving many requests. Please try again after a few minutes.",
           errorCode: "ZOHO_AUTH_RATE_LIMITED",
           requestId,
         },

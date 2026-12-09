@@ -3,27 +3,29 @@ import assert from "node:assert/strict";
 import { checkFormSubmission, MIN_FILL_TIME_MS } from "@/lib/formProtection";
 import { json, makeRequest, mockFetch } from "./helpers.mjs";
 
-const ok = { website: "", formFillMs: MIN_FILL_TIME_MS + 1000 };
+const ok = { hpCheck: "", formFillMs: MIN_FILL_TIME_MS + 1000 };
 
 test("a normal submission passes", async () => {
   assert.deepEqual(await checkFormSubmission(makeRequest(ok), ok), { ok: true });
 });
 
 test("a filled hidden field is dropped silently", async () => {
-  const body = { ...ok, website: "http://spam.example" };
+  const body = { ...ok, hpCheck: "http://spam.example" };
   const result = await checkFormSubmission(makeRequest(body), body);
   assert.equal(result.ok, false);
   assert.equal(result.silent, true);
 });
 
-test("a form sent too fast is dropped silently", async () => {
+test("a form sent too fast is refused with a message", async () => {
   const body = { ...ok, formFillMs: 300 };
   const result = await checkFormSubmission(makeRequest(body), body);
-  assert.equal(result.silent, true);
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 400);
+  assert.equal(result.code, "FORM_TOO_FAST");
 });
 
 test("a request without the fill time is refused with a message", async () => {
-  const body = { website: "" };
+  const body = { hpCheck: "" };
   const result = await checkFormSubmission(makeRequest(body), body);
   assert.equal(result.ok, false);
   assert.equal(result.status, 400);

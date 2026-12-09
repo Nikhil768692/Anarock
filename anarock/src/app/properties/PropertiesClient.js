@@ -1646,6 +1646,16 @@ function PropertiesClientContent({ initialResults = null }) {
       params.delete(key);
     }
 
+    // Remember which currency a typed budget is in, so switching the header
+    // currency does not turn Rs 70 into USD 70.
+    if (key === "minBudget" || key === "maxBudget") {
+      if (params.get("minBudget") || params.get("maxBudget")) {
+        params.set("currency", filters.currency);
+      } else {
+        params.delete("currency");
+      }
+    }
+
     if (key === "area" && isCoworking) {
       params.delete("area");
     }
@@ -1958,7 +1968,7 @@ function PropertiesClientContent({ initialResults = null }) {
                   ? "Searching properties..."
                   : aiClarification
                     ? "Choose a micro-market to see matching properties"
-                    : `${totalProperties.toLocaleString("en-IN")} properties found${totalProperties > ITEMS_PER_PAGE
+                    : `${totalProperties.toLocaleString("en-IN")} ${totalProperties === 1 ? "property" : "properties"} found${totalProperties > ITEMS_PER_PAGE
                     ? ` • Page ${safeCurrentPage} of ${totalPages}`
                     : ""
                   }`}

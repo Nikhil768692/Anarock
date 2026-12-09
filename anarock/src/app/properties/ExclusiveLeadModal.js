@@ -12,6 +12,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { useDialog } from "@/lib/useDialog";
 
 export default function ExclusiveLeadModal({
   closeExclusiveLeadForm,
@@ -34,6 +35,8 @@ export default function ExclusiveLeadModal({
   setExclusiveFieldErrors,
   setExclusiveLeadForm,
 }) {
+  const dialogRef = useDialog(true, closeExclusiveLeadForm);
+
   return (
     <div
       className="fixed inset-0 z-[250] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
@@ -42,10 +45,12 @@ export default function ExclusiveLeadModal({
       }}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="exclusive-lead-title"
-        className="my-auto w-full max-w-md overflow-visible rounded-xl bg-white shadow-2xl sm:max-w-[38rem]"
+        className="outline-none my-auto w-full max-w-md overflow-visible rounded-xl bg-white shadow-2xl sm:max-w-[38rem]"
       >
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
           <div>

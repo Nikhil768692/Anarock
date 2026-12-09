@@ -4,6 +4,10 @@ import { queryProperties } from "@/lib/propertyQuery";
 import { logger } from "@/lib/logger";
 import { convertArea, convertRentPerArea } from "@/lib/format";
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_BASE_URL || "https://anarock.com"
+).replace(/\/+$/, "");
+
 // Must match ITEMS_PER_PAGE in PropertiesClient.
 const ITEMS_PER_PAGE = 30;
 
@@ -96,12 +100,17 @@ async function getInitialResults(params) {
 
 export async function generateMetadata({ searchParams }) {
   const resolvedSearchParams = await searchParams;
-  const city = resolvedSearchParams?.city ? decodeURIComponent(resolvedSearchParams.city) : "";
-  const type = resolvedSearchParams?.type ? decodeURIComponent(resolvedSearchParams.type) : "";
-  const micromarket = resolvedSearchParams?.micromarket ? decodeURIComponent(resolvedSearchParams.micromarket) : "";
+  // Next.js has already decoded these. Decoding again throws on a "%".
+  const first = (value) =>
+    String((Array.isArray(value) ? value[0] : value) || "").trim().slice(0, 80);
+  const city = first(resolvedSearchParams?.city);
+  const type = first(resolvedSearchParams?.type);
+  const micromarket = first(resolvedSearchParams?.micromarket);
 
   const formattedCity = city ? city.charAt(0).toUpperCase() + city.slice(1) : "";
-  const formattedType = type ? type.replace(/-/g, " ") : "Commercial Office Space";
+  const formattedType = type
+    ? type.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
+    : "Commercial Office Space";
 
   const titleBase = formattedCity
     ? `${formattedType} for Rent in ${formattedCity} | Commercial Real Estate`
@@ -130,12 +139,12 @@ export async function generateMetadata({ searchParams }) {
     description: description,
     keywords: keywordsList.join(", "),
     alternates: {
-      canonical: "https://anarock.com/properties",
+      canonical: `${SITE_URL}/properties`,
     },
     openGraph: {
       title: titleBase,
       description: description,
-      url: "https://anarock.com/properties",
+      url: `${SITE_URL}/properties`,
       siteName: "Anarock Commercial Real Estate",
       type: "website",
       locale: "en_IN",
@@ -166,7 +175,7 @@ export default async function PropertiesPage({ searchParams }) {
     "@type": "RealEstateAgent",
     "name": "Anarock Commercial Real Estate",
     "description": "Leading commercial real estate platform for office spaces, managed offices, and co-working spaces.",
-    "url": "https://anarock.com/properties",
+    "url": `${SITE_URL}/properties`,
     "areaServed": [
       "Mumbai", "Bengaluru", "Delhi NCR", "Gurgaon", "Noida", "Pune", "Hyderabad", "Chennai", "Kolkata", "Ahmedabad"
     ],

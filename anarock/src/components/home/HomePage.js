@@ -1,7 +1,6 @@
 "use client";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import CookieConsent from "@/components/common/CookieConsent";
 import PrivacyNotice from "@/components/common/PrivacyNotice";
 import {
   SECURITY_CHECK_MESSAGE,
@@ -310,12 +309,14 @@ function PhoneInput({
             placeholder="Enter phone number"
             required
             autoComplete="tel-national"
+            aria-invalid={phoneError ? true : undefined}
+            aria-describedby={phoneError ? "requirement-phone-error" : undefined}
             className="min-w-0 flex-1 rounded-r-xl bg-transparent px-3 text-[13px] sm:text-sm font-medium text-black outline-none placeholder:text-black/40"
           />
         </div>
 
         {phoneError && (
-          <p className="mt-1.5 text-[12px] font-medium text-[#A054A0]">{phoneError}</p>
+          <p id="requirement-phone-error" role="alert" className="mt-1.5 text-[12px] font-medium text-[#A054A0]">{phoneError}</p>
         )}
       </div>
     </div>
@@ -1154,7 +1155,6 @@ export default function HomePage() {
         */}
       </div>
 
-      <CookieConsent />
     </>
   );
 }

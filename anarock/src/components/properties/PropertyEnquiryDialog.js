@@ -6,72 +6,16 @@
 //
 // Keyboard: focus moves into the popup, Tab stays inside it, Escape closes
 // it and focus goes back to the button that opened it.
-import { useEffect, useEffectEvent, useId, useRef } from "react";
+import { useId } from "react";
 import Image from "next/image";
 import { Building, MapPin, MessageSquare, X } from "lucide-react";
 import PropertyEnquiryForm from "@/components/properties/PropertyEnquiryForm";
 import { getPropertyImageUrl } from "@/app/properties/propertiesShared";
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
+import { useDialog } from "@/lib/useDialog";
 
 export default function PropertyEnquiryDialog({ property, open, onClose }) {
   const titleId = useId();
-  const dialogRef = useRef(null);
-
-  const close = useEffectEvent(() => onClose?.());
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const opener = document.activeElement;
-    const dialog = dialogRef.current;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const focusable = () =>
-      dialog
-        ? [...dialog.querySelectorAll(FOCUSABLE)].filter(
-            (item) => item.getClientRects().length > 0,
-          )
-        : [];
-
-    const firstField = dialog?.querySelector("input:not([tabindex='-1'])");
-    (firstField || dialog)?.focus({ preventScroll: true });
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        close();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const items = focusable();
-      if (!dialog || items.length === 0) return;
-      const first = items[0];
-      const last = items[items.length - 1];
-      const active = document.activeElement;
-      if (!dialog.contains(active)) {
-        event.preventDefault();
-        first.focus();
-      } else if (event.shiftKey && (active === first || active === dialog)) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && active === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-      if (opener && typeof opener.focus === "function") {
-        opener.focus({ preventScroll: true });
-      }
-    };
-  }, [open]);
+  const dialogRef = useDialog(Boolean(open && property), onClose);
 
   if (!open || !property) return null;
 

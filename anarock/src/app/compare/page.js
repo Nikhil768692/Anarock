@@ -412,7 +412,7 @@ export default function ComparePage() {
       show: !allAreConventional,
       value: (property) => {
         if (!isCoworking(property)) return "-";
-        return property?.operator || "-";
+        return property?.operatorName || property?.operator || "-";
       },
     },
     {
