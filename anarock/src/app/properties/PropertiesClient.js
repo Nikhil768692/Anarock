@@ -42,6 +42,7 @@ import {
   ArrowRight,
   Heart,
 
+  RefreshCw,
 } from "lucide-react";
 import { PHONE_COUNTRIES as EXCLUSIVE_PHONE_COUNTRIES } from "@/lib/phoneCountries";
 import {
@@ -115,6 +116,8 @@ function PropertiesClientContent({ initialResults = null }) {
     hasInitialResults ? Math.max(1, Number(initialResults.totalPages || 1)) : 1,
   );
   const [error, setError] = useState("");
+  // Bumped by the "Try again" button to load the list once more.
+  const [retryCount, setRetryCount] = useState(0);
   const [cities, setCities] = useState([]);
   const [micromarkets, setMicromarkets] = useState([]);
   const [micromarketsLoading, setMicromarketsLoading] = useState(false);
@@ -1019,7 +1022,8 @@ function PropertiesClientContent({ initialResults = null }) {
 
         console.error("[PropertiesClient] Fetch failed:", err);
 
-        setError(err?.message || "Failed to fetch properties");
+        // A plain message for visitors; the technical reason stays in the console.
+        setError("We couldn't load properties right now. Please try again in a moment.");
 
         setProperties([]);
         setTotalProperties(0);
@@ -1055,6 +1059,7 @@ function PropertiesClientContent({ initialResults = null }) {
     searchParams,
     aiConfirmedCity,
     aiConfirmedMicromarket,
+    retryCount,
   ]);
 
   // useEffect(() => {
@@ -1966,7 +1971,9 @@ function PropertiesClientContent({ initialResults = null }) {
               <p className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">
                 {loading
                   ? "Searching properties..."
-                  : aiClarification
+                  : error
+                    ? "Properties could not be loaded"
+                    : aiClarification
                     ? "Choose a micro-market to see matching properties"
                     : `${totalProperties.toLocaleString("en-IN")} ${totalProperties === 1 ? "property" : "properties"} found${totalProperties > ITEMS_PER_PAGE
                     ? ` • Page ${safeCurrentPage} of ${totalPages}`
@@ -2494,12 +2501,20 @@ function PropertiesClientContent({ initialResults = null }) {
                 ))}
               </div>
             ) : error ? (
-              <div className="rounded-xl border border-red-100 bg-white p-8 text-center shadow-sm">
-                <Search className="mx-auto mb-3 h-10 w-10 text-red-400" />
+              <div role="alert" className="rounded-xl border border-red-100 bg-white p-8 text-center shadow-sm">
+                <Search className="mx-auto mb-3 h-10 w-10 text-red-400" aria-hidden="true" />
                 <h3 className="text-base font-semibold text-slate-900">
                   Unable to load properties
                 </h3>
-                <p className="mt-1 text-xs text-slate-500">{error}</p>
+                <p className="mt-1 text-sm text-slate-600">{error}</p>
+                <button
+                  type="button"
+                  onClick={() => setRetryCount((count) => count + 1)}
+                  className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#8f3d8a] px-6 text-sm font-semibold text-white transition hover:bg-[#7a3376]"
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  Try again
+                </button>
               </div>
             ) : aiClarification ? (
               properties.length > 0 ? (
