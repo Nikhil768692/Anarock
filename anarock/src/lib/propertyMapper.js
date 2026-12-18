@@ -201,7 +201,8 @@ export const PUBLIC_PROPERTY_FIELDS = [
   "NoOfSeatsOffered",
   "inclusions",
   "exclusions",
-  "aiAttributes",
+  // aiAttributes is not public: the AI report holds CRM notes and deal
+  // terms, and the site does not show it. AI search reads it on the server.
 ];
 
 export function toPublicProperty(property) {

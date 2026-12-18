@@ -9,9 +9,6 @@ import { useRouter } from "next/navigation";
 import PropertyCard from "@/components/properties/PropertyCard";
 import Breadcrumbs from "@/components/common/Breadcrumbs";
 import PropertyEnquiryDialog from "@/components/properties/PropertyEnquiryDialog";
-import PropertyHighlights, {
-  parseAiAttributes,
-} from "@/components/properties/PropertyHighlights";
 import {
   ChevronLeft,
   MapPin,
@@ -640,11 +637,6 @@ export default function PropertyDetailClient({
     };
   }, [property]);
 
-  const hasHighlights = useMemo(
-    () => Boolean(parseAiAttributes(property?.aiAttributes)),
-    [property?.aiAttributes],
-  );
-
   const areaValue = Number(property?.totalLeasableAreaAvailable);
   const hasArea = Number.isFinite(areaValue) && areaValue > 0;
 
@@ -1095,14 +1087,6 @@ export default function PropertyDetailClient({
                 </div>
               </DetailSection>
             </div>
-
-            {hasHighlights && (
-              <div className="mt-6 sm:mt-7">
-                <DetailSection title="About this property">
-                  <PropertyHighlights aiAttributes={property.aiAttributes} />
-                </DetailSection>
-              </div>
-            )}
           </section>
 
           {related.length > 0 && (

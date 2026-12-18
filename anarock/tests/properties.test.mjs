@@ -63,3 +63,8 @@ test("test and permanently unavailable records are not published", async () => {
   assert.equal(isPublishable({ id: "4", name: "Attest Towers", availability: "Not Available" }), true);
   assert.equal(isPublishable({ id: "5", name: "Prestige Tech Park" }), true);
 });
+
+test("the AI report is never sent to the browser", () => {
+  const result = toPublicProperty({ id: "1", name: "Tower", aiAttributes: "**Lease Terms:** 36-month lock-in" });
+  assert.equal("aiAttributes" in result, false);
+});

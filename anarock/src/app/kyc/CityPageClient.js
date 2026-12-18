@@ -778,7 +778,7 @@ function MarketSection({
     {
       label: "New supply",
       value: formatMillionArea(market?.newSupplyMnSqft, unit),
-      note: `${unitLabel} completing`,
+      note: unit === "sqm" ? "Gross leasing (mn sq m)" : "Gross leasing (msf)",
     },
     {
       label: "Most active micro-market",
