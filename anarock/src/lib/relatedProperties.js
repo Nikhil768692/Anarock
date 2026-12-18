@@ -1,7 +1,7 @@
-// "You might also be interested in" list for the property detail page:
-// same city first, then same micro-market, same type and similar price,
-// then every other property. Worked out on the server and sent a page at a
-// time, so the detail page never renders the whole inventory at once.
+// "You might also be interested in" list for the property detail page. Every
+// other property gets a score, and the highest scores are shown first. Worked
+// out on the server and sent a page at a time, so the detail page never
+// renders the whole inventory at once.
 import { getAllProperties } from "@/lib/propertiesCache";
 import { toPublicProperties } from "@/lib/propertyMapper";
 
@@ -10,22 +10,29 @@ export const RELATED_LIMIT = 8;
 const lower = (value) => String(value || "").trim().toLowerCase();
 const typeOf = (property) =>
   lower(property?.officeType || property?.type).replace(/\s+/g, " ");
-const priceOf = (property) =>
-  Number(property?.quotedRent || property?.monthlyCostPerSeat || 0);
+const positive = (value) => (Number(value) > 0 ? Number(value) : 0);
+
+// Points for each preference, most important first. Each is worth more than all
+// the ones below it added together, so the order of preference always holds.
+export const POINTS = { city: 100, micromarket: 50, type: 25, price: 10, seats: 5 };
+
+// A price or seat count within 50% of this property's earns its points.
+const CLOSE_RANGE = 0.5;
+
+const isClose = (own, other) =>
+  own > 0 && other > 0 && Math.abs(other - own) / own <= CLOSE_RANGE;
+
+const same = (a, b) => Boolean(a) && a === b;
 
 export function scoreRelated(current, item) {
+  // Rent is only compared with rent and seat price with seat price.
+  const priceField = positive(current.monthlyCostPerSeat) ? "monthlyCostPerSeat" : "quotedRent";
   let score = 0;
-  if (current.city && lower(item.city) === lower(current.city)) score += 100;
-  if (current.micromarket && lower(item.micromarket) === lower(current.micromarket)) {
-    score += 50;
-  }
-  if (typeOf(current) && typeOf(current) === typeOf(item)) score += 25;
-
-  const currentPrice = priceOf(current);
-  const itemPrice = priceOf(item);
-  if (currentPrice > 0 && itemPrice > 0) {
-    if (Math.abs(currentPrice - itemPrice) / currentPrice < 0.5) score += 10;
-  }
+  if (same(lower(current.city), lower(item.city))) score += POINTS.city;
+  if (same(lower(current.micromarket), lower(item.micromarket))) score += POINTS.micromarket;
+  if (same(typeOf(current), typeOf(item))) score += POINTS.type;
+  if (isClose(positive(current[priceField]), positive(item[priceField]))) score += POINTS.price;
+  if (isClose(positive(current.NoOfSeatsOffered), positive(item.NoOfSeatsOffered))) score += POINTS.seats;
   return score;
 }
 

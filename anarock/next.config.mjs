@@ -31,6 +31,12 @@ const securityHeaders = [
     },
 ];
 
+// Search engines are kept out unless ALLOW_INDEXING=true, so a preview or
+// copy of the site never competes with the official domain.
+if (process.env.ALLOW_INDEXING !== "true") {
+    securityHeaders.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
+}
+
 const apiHeaders = [
     {
         key: "Content-Security-Policy",

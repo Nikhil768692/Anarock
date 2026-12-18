@@ -157,9 +157,10 @@ export default function ListYourPropertyPage() {
     // After a failed check, move keyboard focus to the first field with an error.
     const focusFirstError = () => {
         window.requestAnimationFrame(() => {
-            document
-                .querySelector('main [aria-invalid="true"]')
-                ?.focus({ preventScroll: false });
+            const field = document.querySelector('main [aria-invalid="true"]');
+            if (!field) return;
+            field.focus({ preventScroll: true });
+            field.scrollIntoView({ block: "center" });
         });
     };
 
@@ -184,6 +185,7 @@ export default function ListYourPropertyPage() {
         const email = String(form.email || "").trim();
 
         if (!contactName) nextErrors.contactName = "Please enter your contact name.";
+        else if (/[<>]/.test(contactName)) nextErrors.contactName = "Please remove the < and > characters.";
         if (!phone) {
             nextErrors.phone = "Phone number is required.";
         } else if (!isValidPhone(phone, phoneCountry)) {
