@@ -773,12 +773,12 @@ function MarketSection({
     {
       label: `${quarterPrefix ? `${quarterPrefix} ` : ""}absorption`,
       value: formatMillionArea(market?.absorptionMnSqft, unit),
-      note: `${unitLabel} leased`,
+      note: unit === "sqm" ? "Gross Leasing (mn sq m)" : "Gross Leasing (msf)",
     },
     {
       label: "New supply",
       value: formatMillionArea(market?.newSupplyMnSqft, unit),
-      note: unit === "sqm" ? "Gross leasing (mn sq m)" : "Gross leasing (msf)",
+      note: unit === "sqm" ? "Sqm" : "Sqft",
     },
     {
       label: "Most active micro-market",
